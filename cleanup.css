@@ -49,24 +49,25 @@ footer .app-owner{display:block;align-content:center;text-align:center}footer .a
 :root,body,button,input,select,textarea{font-family:Zakon,Georgia,serif}
 
 @media (min-width: 1024px) {
-/* Reading sizes for defense details and navigation. */
-body { font-size: 1.125rem; }
-.card p, #nextDefense .home-topic { font-size: 1.125rem; line-height: 1.55; }
-.card h3, #nextDefense h3 { font-size: 1.5rem; line-height: 1.3; overflow-wrap: anywhere; }
-body #calendar-screen .cal-event-main strong { font-size: 1.1875rem; }
-body #calendar-screen .cal-event-main .cal-topic { font-size: 1.0625rem; }
-#nextDefense .home-row strong { font-size: 1.125rem; }
-body #nextDefense button, #nextDefense .home-row small,
-body #calendar-screen .cal-event-time, body #calendar-screen .cal-event-main small,
-body #calendar-screen .cal-event-main a, body #calendar-screen .cal-day,
-body #calendar-screen .cal-month, body .archive-month > summary,
-.search-panel #clear { font-size: 1rem; }
-.card .pill, .card .muted, .countdown, .next-defense .countdown,
-.filters label, .dashboard .stat small, .archive-count,
-body .mobile-nav button, body #calendar-screen .cal-weekday,
-body #calendar-screen .cal-status-legend, .cal-status-legend span:first-child::after,
-.install-help, footer .app-owner, footer .official-page-button, .updated-date {
-  font-size: .9375rem !important;
-  line-height: 1.4;
-}
+  body, .card p, #nextDefense .home-topic, #nextDefense .home-row strong,
+  body #nextDefense button, #nextDefense .home-row small,
+  body #calendar-screen .cal-event-time, body #calendar-screen .cal-event-main small,
+  body #calendar-screen .cal-event-main a, body #calendar-screen .cal-day,
+  body #calendar-screen .cal-month, body .archive-month > summary,
+  .search-panel #clear { font-size: 1rem; }
+  header h1 { font-size: clamp(24px,4vw,38px); }
+  #heading, .search-panel #search-title, .next-defense h2,
+  .card h3, #nextDefense h3, body #calendar-screen .cal-event-main strong {
+    font-size: 1.12rem !important;
+    overflow-wrap: anywhere;
+  }
+  body #calendar-screen .cal-event-main .cal-topic { font-size: 1rem; }
+  .dashboard .stat b { font-size: 1.6rem !important; }
+  .card .pill, .card .muted, .countdown, .next-defense .countdown,
+  .filters label, .dashboard .stat small, .archive-count,
+  body .mobile-nav button, body #calendar-screen .cal-weekday,
+  body #calendar-screen .cal-status-legend, .cal-status-legend span:first-child::after,
+  .install-help, footer .app-owner, footer .official-page-button, .updated-date {
+    font-size: .88rem !important;
+  }
 }
