@@ -95,6 +95,7 @@ footer{text-align:center;font-size:12px;color:#5c7390;padding:18px}
 <main>
   <section class="panel dashboard" aria-label="Огляд захистів">
     <div class="row">
+      <label for="statsYear">Календарний рік <select id="statsYear"></select></label>
       <div class="stats">
         <div class="stat"><b id="all">—</b><small>Усього</small></div>
         <div class="stat"><b id="future">—</b><small>Майбутні</small></div>
@@ -382,12 +383,20 @@ function render() {
   const current=$('year').value;
   $('year').innerHTML='<option value="">Усі роки</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
   $('year').value=current;
-  $('all').textContent=items.length;
-  $('future').textContent=futureItems.size;
-  $('past').textContent=items.length-futureItems.size;
-  $('phd').textContent=items.filter(x=>x.degree==='PhD').length;
-  $('doctor').textContent=items.filter(x=>x.degree==='Доктор наук').length;
-  $('candidate').textContent=items.filter(x=>x.degree==='Кандидат наук').length;
+  const statsYear=$('statsYear');
+  const calendarYear=now.slice(0,4);
+  const selectedYear=statsYear.value||calendarYear;
+  statsYear.innerHTML=[...new Set([calendarYear,...years])].sort().reverse()
+    .map(year=>`<option value="${year}">${year}</option>`).join('');
+  statsYear.value=selectedYear;
+  const annualItems=items.filter(item=>item.date.slice(0,4)===statsYear.value);
+  const upcoming=annualItems.filter(item=>futureItems.has(item)).length;
+  $('all').textContent=annualItems.length;
+  $('future').textContent=upcoming;
+  $('past').textContent=annualItems.length-upcoming;
+  $('phd').textContent=annualItems.filter(item=>item.degree==='PhD').length;
+  $('doctor').textContent=annualItems.filter(item=>item.degree==='Доктор наук').length;
+  $('candidate').textContent=annualItems.filter(item=>item.degree==='Кандидат наук').length;
   const q=$('q').value.toLocaleLowerCase('uk-UA').trim(), degree=$('degree').value;
   const filtered=items.filter(x=>
     (tab==='all'||tab==='calendar'||(tab==='future'?futureItems.has(x):tab==='past'?!futureItems.has(x):false)) &&
@@ -444,6 +453,7 @@ async function load() {
   }
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;day='';setTabs();render();});
+$('statsYear').onchange=render;
 $('q').oninput=render;$('year').onchange=render;$('degree').onchange=render;
 $('clear').onclick=()=>{$('q').value='';$('year').value='';$('degree').value='';day='';render();};
 $('prev').onclick=()=>{view.setMonth(view.getMonth()-1);calendar();};
