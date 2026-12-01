@@ -2792,7 +2792,21 @@
       "supervisor": "доктор економічних наук, професор, член-кореспондент НААН ІЛЬЧУК Микола Максимович",
       "details_checked": true,
       "degree_full": "доктор філософії",
-      "degree_version": 4
+      "degree_version": 4,
+      "council_members": [
+        {
+          "role": "chair",
+          "name": "РАДЬКО Віталій Іванович"
+        },
+        {
+          "role": "reviewer",
+          "name": "ТОМАШЕВСЬКА Ольга Анатоліївна"
+        },
+        {
+          "role": "reviewer",
+          "name": "ЯВОРСЬКА Валентина Олександрівна"
+        }
+      ]
     },
     {
       "url": "https://nubip.edu.ua/zakhyst-dysertatsiyi-ivanovskoho-andriya-volodymyrovycha-na-temu-ekonomichnyy-mekhanizm",
@@ -2810,7 +2824,21 @@
       "supervisor": "доктор економічних наук, професор РАДЬКО Віталій Іванович",
       "details_checked": true,
       "degree_full": "доктор філософії",
-      "degree_version": 4
+      "degree_version": 4,
+      "council_members": [
+        {
+          "role": "chair",
+          "name": "БАЙДАЛА Вікторія Володимирівна"
+        },
+        {
+          "role": "reviewer",
+          "name": "МІРЗОЄВА Тетяна Володимирівна"
+        },
+        {
+          "role": "reviewer",
+          "name": "ТОМАШЕВСЬКА Ольга Анатоліївна"
+        }
+      ]
     },
     {
       "url": "https://nubip.edu.ua/zakhyst-dysertatsiyi-lopatka-serafyma-kostyantynovycha-na-temu-ekolohichna-otsinka-vplyvu",
@@ -2828,7 +2856,21 @@
       "supervisor": "доктор сільськогосподарських наук, професор ЧАЙКА Володимир Миколайович",
       "details_checked": true,
       "degree_full": "доктор філософії",
-      "degree_version": 4
+      "degree_version": 4,
+      "council_members": [
+        {
+          "role": "chair",
+          "name": "ШЕВЧЕНКО Лариса Василівна"
+        },
+        {
+          "role": "reviewer",
+          "name": "ЛІХАНОВ Артур Федорович"
+        },
+        {
+          "role": "reviewer",
+          "name": "БОНДАРЬ Валерія Іванівна"
+        }
+      ]
     }
   ]
 }
