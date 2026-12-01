@@ -76,6 +76,36 @@ def degree_from_text(text):
     return '', ''
 
 
+COUNCIL_ROLE = re.compile(
+    r'\b(Голова\s+ради|Рецензент(?:и)?|Офіційний\s+опонент|Дисертація)\s*(?:[–—:-]\s*)?',
+    re.I,
+)
+COUNCIL_NAME = re.compile(
+    r"(?<![\w’ʼ'-])([А-ЯІЇЄҐ][А-ЯІЇЄҐ’ʼ'‑-]+ [А-ЯІЇЄҐ][а-яіїєґ’ʼ'‑-]+ [А-ЯІЇЄҐ][а-яіїєґ’ʼ'‑-]+)(?=\s*(?:,|$))"
+)
+
+
+def council_members(text):
+    markers = list(COUNCIL_ROLE.finditer(text))
+    members = []
+    for marker, following in zip(markers, markers[1:] + [None]):
+        label = marker.group(1).lower()
+        if label == 'голова ради':
+            role = 'chair'
+        elif label.startswith('рецензент'):
+            role = 'reviewer'
+        else:
+            break
+        block = text[marker.end():following.start() if following else len(text)]
+        names = COUNCIL_NAME.findall(block.strip())
+        if len(names) != 1:
+            return []
+        members.append({'role': role, 'name': names[0]})
+    if sorted(member['role'] for member in members) == ['chair', 'reviewer', 'reviewer'] and len({member['name'] for member in members}) == 3:
+        return members
+    return []
+
+
 def enrich(session, item):
     response = session.get(item['url'], timeout=35)
     response.raise_for_status()
@@ -90,6 +120,10 @@ def enrich(session, item):
     item['degree'] = degree
     item['degree_full'] = degree_full
     item['council'] = council.group(1).strip() if council else item.get('council', '')
+    if re.fullmatch(r'РСВР\s*\d+', item['council'], re.I):
+        members = council_members(text)
+        if members:
+            item['council_members'] = members
     item['specialty'] = (specialty.group(1)+' '+specialty.group(2)).strip() if specialty else item.get('specialty', '')
     item['supervisor'] = supervisor.group(1).strip()[:350] if supervisor else item.get('supervisor', '')
     item['details_checked'] = True
@@ -136,9 +170,13 @@ def main():
         item.pop('name_status', None)
     # Re-check old records that used a two-category degree classifier.
     # Once classified with v4, subsequent runs need only check new/unclassified entries.
+    today = datetime.now(timezone.utc).date().isoformat()
     failures = 0
     for item in items.values():
-        if item.get('degree_version') == 4 and item.get('degree'): continue
+        once = re.fullmatch(r'РСВР\s*\d+', item.get('council', ''), re.I)
+        refresh_members = once and (item['date'] >= today or not item.get('council_members') and item['date'] >= '2027-01-01')
+        if item.get('degree_version') == 4 and item.get('degree') and not refresh_members:
+            continue
         try:
             enrich(session, item)
             item['degree_version'] = 4
