@@ -152,6 +152,7 @@ footer{text-align:center;font-size:12px;color:#5c7390;padding:18px}
   </div>
   <footer><div class="footer-line"><span class="app-owner">© <strong>Сергій БОЯРЧУК</strong>, 2026</span><a class="official-page-button" href="https://nubip.edu.ua/defend" target="_blank" rel="noopener noreferrer">Офіційний сайт <span aria-hidden="true">↗</span></a></div><p id="status" class="updated-date" role="status">Завантаження даних…</p></footer>
 </main>
+<script src="https://boiarchukserhii-svg.github.io/nubip-defenses/defense-withdrawals.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 let items = [], tab = 'home', day = '', view = new Date();
@@ -439,7 +440,8 @@ async function load() {
   try {
     const r=await fetch('./data.json',{cache:'no-cache'});
     if(!r.ok)throw Error('Не вдалося отримати data.json');
-    const data=await r.json();items=data.items||[];
+    const [data,withdrawn]=await Promise.all([r.json(),window.defenseWithdrawals.load()]);
+    items=(data.items||[]).filter(item=>!window.defenseWithdrawals.contains(withdrawn,item));
     $('status').textContent = data.updated_at
       ? 'Оновлено: ' + new Date(data.updated_at).toLocaleString('uk-UA', {
           timeZone: 'Europe/Kyiv'
