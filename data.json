@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T10:23:45+00:00",
+  "updated_at": "2026-12-11T07:34:53.506Z",
   "pages_scanned": 18,
   "complete": true,
   "detail_failures": 0,
@@ -2809,38 +2809,6 @@
       ]
     },
     {
-      "url": "https://nubip.edu.ua/zakhyst-dysertatsiyi-ivanovskoho-andriya-volodymyrovycha-na-temu-ekonomichnyy-mekhanizm",
-      "title": "Захист дисертації ІВАНОВСЬКОГО Андрія Володимировича на тему: «Економічний механізм функціонування ринку зерна в Україні»",
-      "person": "ІВАНОВСЬКОГО Андрія Володимировича",
-      "topic": "Економічний механізм функціонування ринку зерна в Україні",
-      "date": "2027-01-21",
-      "time": "10:00",
-      "place": "вул. Героїв Оборони, 15, навчальний корпус № 3, кімната 301",
-      "person_original": "ІВАНОВСЬКОГО Андрія Володимировича",
-      "person_display": "ІВАНОВСЬКОГО Андрія Володимировича",
-      "degree": "PhD",
-      "council": "РСВР 308",
-      "specialty": "051 Економіка",
-      "supervisor": "доктор економічних наук, професор РАДЬКО Віталій Іванович",
-      "details_checked": true,
-      "degree_full": "доктор філософії",
-      "degree_version": 4,
-      "council_members": [
-        {
-          "role": "chair",
-          "name": "БАЙДАЛА Вікторія Володимирівна"
-        },
-        {
-          "role": "reviewer",
-          "name": "МІРЗОЄВА Тетяна Володимирівна"
-        },
-        {
-          "role": "reviewer",
-          "name": "ТОМАШЕВСЬКА Ольга Анатоліївна"
-        }
-      ]
-    },
-    {
       "url": "https://nubip.edu.ua/zakhyst-dysertatsiyi-lopatka-serafyma-kostyantynovycha-na-temu-ekolohichna-otsinka-vplyvu",
       "title": "Захист дисертації ЛОПАТЬКА Серафима Костянтиновича на тему: «Екологічна оцінка впливу наночастинок біогенних металів на компоненти агроценозу»",
       "person": "ЛОПАТЬКА Серафима Костянтиновича",
@@ -2871,6 +2839,13 @@
           "name": "БОНДАРЬ Валерія Іванівна"
         }
       ]
+    }
+  ],
+  "withdrawn": [
+    {
+      "url": "https://nubip.edu.ua/zakhyst-dysertatsiyi-ivanovskoho-andriya-volodymyrovycha-na-temu-ekonomichnyy-mekhanizm",
+      "council": "РСВР 308",
+      "status": "withdrawn"
     }
   ]
 }
