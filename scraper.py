@@ -135,7 +135,10 @@ def main():
     session.headers.update({'User-Agent':'Mozilla/5.0 (compatible; PublicNUBiPDefenseCalendar/2.0)', 'Accept-Language':'uk-UA,uk;q=0.9'})
     path = BASE / 'data.json'
     previous = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'items':[]}
-    items = {x['url']:x for x in previous.get('items', [])}
+    withdrawn = previous.get('withdrawn', [])
+    withdrawn_paths = {urlparse(entry['url']).path.rstrip('/') for entry in withdrawn}
+    items = {x['url']:x for x in previous.get('items', [])
+             if urlparse(x['url']).path.rstrip('/') not in withdrawn_paths}
     seen = set()
     scanned = 0
     old_pages = 0
@@ -155,7 +158,7 @@ def main():
         seen.update(urls)
         scanned += 1
         for record in records:
-            if record['date'] >= '2026-01-01':
+            if record['date'] >= '2026-01-01' and urlparse(record['url']).path.rstrip('/') not in withdrawn_paths:
                 items[record['url']] = {**items.get(record['url'], {}), **record}
         old_pages = old_pages+1 if all(x['date']<'2026-01-01' for x in records) else 0
         if old_pages >= 2:
@@ -184,7 +187,7 @@ def main():
             failures += 1
             print('Не вдалося перевірити деталі:', item['url'], exc)
         time.sleep(.1)
-    output = {'updated_at':datetime.now(timezone.utc).isoformat(timespec='seconds'), 'pages_scanned':scanned, 'complete':True, 'detail_failures':failures, 'items':sorted(items.values(), key=lambda x:(x['date'],x.get('time',''),x['url']))}
+    output = {'updated_at':datetime.now(timezone.utc).isoformat(timespec='seconds'), 'pages_scanned':scanned, 'complete':True, 'detail_failures':failures, 'withdrawn':withdrawn, 'items':sorted(items.values(), key=lambda x:(x['date'],x.get('time',''),x['url']))}
     path.write_text(json.dumps(output, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     print(f'OK: {len(items)} захистів, {scanned} сторінок, {failures} помилок деталей')
 
