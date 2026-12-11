@@ -130,6 +130,23 @@ def enrich(session, item):
     return item
 
 
+def published_withdrawals(session):
+    endpoint = 'https://firestore.googleapis.com/v1/projects/aspiranty-nubip/databases/(default)/documents/nubipDefenseWithdrawals'
+    numbers = set()
+    params = {'pageSize': 300}
+    while True:
+        response = session.get(endpoint, params=params, timeout=15)
+        response.raise_for_status()
+        data = response.json()
+        for document in data.get('documents', []):
+            if document.get('fields', {}).get('status', {}).get('stringValue') == 'withdrawn':
+                numbers.add(document['name'].rsplit('/', 1)[-1])
+        token = data.get('nextPageToken')
+        if not token:
+            return numbers
+        params['pageToken'] = token
+
+
 def main():
     session = requests.Session()
     session.headers.update({'User-Agent':'Mozilla/5.0 (compatible; PublicNUBiPDefenseCalendar/2.0)', 'Accept-Language':'uk-UA,uk;q=0.9'})
@@ -187,6 +204,9 @@ def main():
             failures += 1
             print('Не вдалося перевірити деталі:', item['url'], exc)
         time.sleep(.1)
+    withdrawn_numbers = published_withdrawals(session)
+    items = {url: item for url, item in items.items()
+             if re.sub(r'^РСВР\s+', '', item.get('council') or '', flags=re.I) not in withdrawn_numbers}
     output = {'updated_at':datetime.now(timezone.utc).isoformat(timespec='seconds'), 'pages_scanned':scanned, 'complete':True, 'detail_failures':failures, 'withdrawn':withdrawn, 'items':sorted(items.values(), key=lambda x:(x['date'],x.get('time',''),x['url']))}
     path.write_text(json.dumps(output, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     print(f'OK: {len(items)} захистів, {scanned} сторінок, {failures} помилок деталей')
