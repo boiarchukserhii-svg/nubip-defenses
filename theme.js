@@ -238,7 +238,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
   $cal('cal-today').onclick = () => {selected = today(); monthView = atMonth(selected); drawCalendar();};
 
   // Original render updates data/counters; this wrapper makes the actual calendar visible.
-  // Interactive statistics reflect the complete data set.
+  // Interactive statistics use the selected calendar year.
   const statFilters = [
     ['all', 'all', ''], ['future', 'future', ''], ['past', 'past', ''],
     ['phd', 'all', 'PhD'], ['doctor', 'all', 'Доктор наук'],
@@ -251,7 +251,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
       const active = tab === targetTab &&
         (document.getElementById('degree')?.value || '') === degree &&
         !(document.getElementById('q')?.value || '') &&
-        !(document.getElementById('year')?.value || '') && !day;
+        (document.getElementById('year')?.value || '') === (document.getElementById('statsYear')?.value || '') && !day;
       tile.classList.toggle('stat-selected', active);
       tile.setAttribute('aria-pressed', String(active));
     }
@@ -267,7 +267,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     tile.setAttribute('aria-label', 'Показати захисти: ' + tile.querySelector('small').textContent);
     function activate() {
       document.getElementById('q').value = '';
-      document.getElementById('year').value = '';
+      document.getElementById('year').value = document.getElementById('statsYear').value;
       document.getElementById('degree').value = degree;
       day = '';
       tab = targetTab;
