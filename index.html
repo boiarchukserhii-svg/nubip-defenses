@@ -386,8 +386,9 @@ function render() {
   $('year').value=current;
   const statsYear=$('statsYear');
   const calendarYear=now.slice(0,4);
-  const selectedYear=statsYear.value||calendarYear;
-  statsYear.innerHTML=[...new Set([calendarYear,...years])].sort().reverse()
+  const openingYear=String(Math.max(Number(calendarYear),2027));
+  const selectedYear=statsYear.value||openingYear;
+  statsYear.innerHTML=[...new Set([calendarYear,openingYear,...years])].sort().reverse()
     .map(year=>`<option value="${year}">${year}</option>`).join('');
   statsYear.value=selectedYear;
   const annualItems=items.filter(item=>item.date.slice(0,4)===statsYear.value);
