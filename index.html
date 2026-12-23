@@ -380,13 +380,13 @@ function render() {
   const now=today(), nowMs=Date.now();
   const futureItems=new Set(items.filter(x=>isUpcoming(x,now,nowMs)));
   if ($('q').value.trim()) { tab='all'; day=''; setTabs(); }
-  const years=[...new Set(items.map(x=>x.date.slice(0,4)))].sort().reverse();
+  const calendarYear=now.slice(0,4);
+  const openingYear=String(Math.max(Number(calendarYear),2027));
+  const years=[...new Set([calendarYear,openingYear,...items.map(x=>x.date.slice(0,4))])].sort().reverse();
   const current=$('year').value;
   $('year').innerHTML='<option value="">Усі роки</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
   $('year').value=current;
   const statsYear=$('statsYear');
-  const calendarYear=now.slice(0,4);
-  const openingYear=String(Math.max(Number(calendarYear),2027));
   const selectedYear=statsYear.value||openingYear;
   statsYear.innerHTML=[...new Set([calendarYear,openingYear,...years])].sort().reverse()
     .map(year=>`<option value="${year}">${year}</option>`).join('');
@@ -486,7 +486,7 @@ if(window.matchMedia('(display-mode: standalone)').matches){installButton.hidden
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('Service Worker:',err)));}
 </script>
 <script src="./brand.js"></script>
-<script src="./theme.js?v=8"></script>
+<script src="./theme.js?v=9"></script>
 <link rel="stylesheet" href="./cleanup.css?v=3">
 
 </body>
