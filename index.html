@@ -385,9 +385,7 @@ function councilCode(x) {
 }
 function councilMarkup(x) {
   const code=councilCode(x);
-  if(!code) return esc(x.council);
-  const url='https://boiarchukserhii-svg.github.io/nubip-council-members/?'+new URLSearchParams({year:x.date.slice(0,4),view:'councils',search:code});
-  return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Знайти склад ради РСВР '+code+'">РСВР '+code+' ↗</a>';
+  return esc(code?'РСВР '+code:x.council);
 }
 function specialtyKey(x) {
   const s=String(x.specialty||'').trim();
