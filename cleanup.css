@@ -71,3 +71,59 @@ footer .app-owner{display:block;align-content:center;text-align:center}footer .a
     font-size: .88rem !important;
   }
 }
+
+/* 2027: compact overview, responsive cards and calendar, shared status bar. */
+header .tag{display:none}
+header{padding-bottom:14px!important}
+header .nubip-brand{margin-bottom:8px!important}
+header h1{margin:6px 0!important}
+main{margin-top:0!important}
+#pwaPanel{margin:0 auto 10px!important}
+#pwaPanel .install-app{margin:0 0 4px;min-height:40px}
+#installHelp[hidden],#notice[hidden]{display:none!important}
+#notice{margin:0 0 14px}
+.data-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:6px 0;color:#60738b;font-size:.83rem}
+#refreshData{flex:none;min-height:40px;background:#e5efff;color:#195bb5;font-weight:700}
+#refreshData:disabled{opacity:.65;cursor:wait}
+.card{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.card p{overflow-wrap:anywhere}
+.card .defense-actions{margin-top:auto;padding-top:12px}
+.defense-actions{max-width:none!important;flex-direction:row!important;align-items:stretch!important;flex-wrap:wrap}
+.defense-actions .google-calendar-button,.defense-actions [data-share-index]{flex:1 1 125px;min-width:0;text-align:center;white-space:normal}
+.search-panel .filters{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.6fr) minmax(0,1.2fr) auto}
+.cal-month-pane,.cal-agenda{min-width:0}
+#calendar-screen .cal-pickers{display:flex;gap:8px}
+#calendar-screen .cal-pickers label{display:grid;gap:4px;flex:1;min-width:0;color:#60738b;font-size:13px}
+#calendar-screen .cal-pickers select{min-width:0;width:100%;min-height:42px;color:#253c59;background:#f8faff}
+#calendar-screen .cal-event-main{overflow-wrap:anywhere}
+@media(min-width:900px){
+  body{padding-bottom:0!important}
+  html{scroll-padding-top:78px;scroll-padding-bottom:0}
+  header{padding-top:14px!important}
+  header .nubip-brand img{width:42px!important;height:54px!important}
+  header h1{font-size:clamp(26px,3vw,36px)!important}
+  .mobile-nav{position:sticky;top:0;bottom:auto;left:auto;transform:none;width:calc(100% - 36px);max-width:1124px;margin:0 auto 10px;padding:5px;border-radius:16px;z-index:999}
+  .mobile-nav button{flex-direction:row;justify-content:center;gap:8px;min-height:44px;padding:7px 10px!important}
+  .mobile-nav button .nav-icon,.mobile-nav .nav-icon svg{width:20px;height:20px}
+  .dashboard .stats{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  .dashboard .stat{min-height:90px;padding:10px}
+  .dashboard .stat::before{margin-bottom:5px;font-size:19px!important}
+  .dashboard .stat small{margin-top:3px}
+  #cards.cards,.archive-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cards.cards>.archive-year,#cards.cards>.empty{grid-column:1/-1}
+  body.calendar-mode #calendar-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start;gap:24px}
+  #calendar-screen .cal-agenda{margin:0;border-left:1px solid #dce6f3;padding-left:22px}
+}
+@media(max-width:899px){
+  .search-panel .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .search-panel .search-query{grid-column:1/-1}
+  .mobile-nav{bottom:max(12px,env(safe-area-inset-bottom))}
+  #cards.cards,.archive-list{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+  .data-toolbar{align-items:flex-start;font-size:12px}
+  #refreshData{font-size:12px;padding:8px}
+  .mobile-nav button{overflow-wrap:anywhere}
+  #calendar-screen .cal-pickers select{font-size:14px;padding:8px}
+  .defense-actions .google-calendar-button,.defense-actions [data-share-index]{font-size:13px!important;padding:8px 6px}
+}
