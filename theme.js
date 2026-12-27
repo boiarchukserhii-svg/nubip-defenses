@@ -160,7 +160,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
         ${x.specialty ? `<small><b>Спеціальність:</b> ${escapeHTML(x.specialty)}</small>` : ''}
         ${x.council ? `<small><b>Рада:</b> ${councilMarkup(x)}</small>` : ''}
         <div class="cal-event-links">
-          ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Документи ↗</a>` : ''}
+          ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Офіційна сторінка та документи ↗</a>` : ''}
         </div>
         ${calendarControls(x)}
       </div>
