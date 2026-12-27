@@ -86,7 +86,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
   screen.id = 'calendar-screen';
   screen.className = 'panel';
   screen.innerHTML = `
-    <div class="cal-head">
+    <div class="cal-month-pane"><div class="cal-head">
       <h2>Календар захистів</h2>
       <div class="cal-switch">
         <button id="cal-today" type="button">Сьогодні</button>
@@ -94,6 +94,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
         <span class="cal-month" id="cal-month"></span>
         <button id="cal-next" type="button" aria-label="Наступний місяць">›</button>
       </div>
+      <div class="cal-pickers"><label>Місяць <select id="cal-month-picker" aria-label="Місяць календаря"></select></label><label>Рік <select id="cal-year-picker" aria-label="Рік календаря"></select></label></div>
     </div>
     <div class="cal-grid" id="cal-grid"></div>
     <div class="cal-status-legend" aria-label="Позначення дат">
@@ -102,7 +103,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     <div class="cal-legend" aria-label="Позначення наукових ступенів">
       <span><i></i>PhD</span><span><i class="doctor"></i>Доктор наук</span><span><i class="candidate"></i>Кандидат наук</span><span><i class="unknown"></i>Не визначено</span>
     </div>
-    <div class="cal-agenda">
+    </div><div class="cal-agenda">
       <div class="cal-agenda-head">
         <h3 class="cal-agenda-title" id="cal-agenda-title" aria-live="polite"></h3>
         <button id="cal-month-all" type="button" hidden>Усі дати місяця</button>
@@ -130,7 +131,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
       {day:'numeric', month:'long', year:'numeric'});
   };
   const atMonth = d => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, 1, 12);
-  let monthView = atMonth(today());
+  let monthView = atMonth(today()), calendarEntered=false, calendarHasData=false;
   // Empty selected day means the entire selected month is shown below the grid.
   let selected = '';
 
@@ -141,7 +142,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     return items.filter(x =>
       (!year || (x.date || '').startsWith(year)) &&
       (!degree || (degree === 'unknown' ? !x.degree : x.degree === degree)) &&
-      (!query || matchesSearch(x, query))
+      matchesSpecialty(x) && (!query || matchesSearch(x, query))
     );
   }
 
@@ -157,7 +158,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
         <small>${escapeHTML(degree)}</small>
         ${topic ? `<span class="cal-topic"><b>Тема:</b> ${escapeHTML(topic)}</span>` : ''}
         ${x.specialty ? `<small><b>Спеціальність:</b> ${escapeHTML(x.specialty)}</small>` : ''}
-        ${x.council ? `<small><b>Рада:</b> ${escapeHTML(x.council)}</small>` : ''}
+        ${x.council ? `<small><b>Рада:</b> ${councilMarkup(x)}</small>` : ''}
         <div class="cal-event-links">
           ${url ? `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Документи ↗</a>` : ''}
         </div>
@@ -180,6 +181,11 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     }
     const monthText = monthView.toLocaleDateString('uk-UA', {month:'long', year:'numeric'});
     $cal('cal-month').textContent = monthText.charAt(0).toLocaleUpperCase('uk-UA') + monthText.slice(1);
+    const years=[...new Set([y,Number(today().slice(0,4)),...items.map(x=>Number(x.date.slice(0,4)))])].sort((a,b)=>a-b);
+    $cal('cal-year-picker').innerHTML=years.map(v=>'<option value="'+v+'">'+v+'</option>').join('');
+    $cal('cal-year-picker').value=String(y);
+    $cal('cal-month-picker').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+i+'">'+escapeHTML(new Date(2027,i,1,12).toLocaleDateString('uk-UA',{month:'long'}))+'</option>').join('');
+    $cal('cal-month-picker').value=String(m);
     let markup = ['Пн','Вт','Ср','Чт','Пт','Сб','Нд']
       .map(s => `<span class="cal-weekday">${s}</span>`).join('') +
       '<span class="cal-blank"></span>'.repeat(offset);
@@ -236,6 +242,8 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
   $cal('cal-prev').onclick = () => {monthView.setMonth(monthView.getMonth() - 1); selected = ''; drawCalendar();};
   $cal('cal-next').onclick = () => {monthView.setMonth(monthView.getMonth() + 1); selected = ''; drawCalendar();};
   $cal('cal-today').onclick = () => {selected = today(); monthView = atMonth(selected); drawCalendar();};
+  $cal('cal-month-picker').onchange=()=>{monthView.setMonth(Number($cal('cal-month-picker').value));selected='';drawCalendar();};
+  $cal('cal-year-picker').onchange=()=>{monthView.setFullYear(Number($cal('cal-year-picker').value));selected='';drawCalendar();};
 
   // Original render updates data/counters; this wrapper makes the actual calendar visible.
   // Interactive statistics use the selected calendar year.
@@ -250,7 +258,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
       if (!tile) continue;
       const active = tab === targetTab &&
         (document.getElementById('degree')?.value || '') === degree &&
-        !(document.getElementById('q')?.value || '') &&
+        !(document.getElementById('q')?.value || '') && !(document.getElementById('specialty')?.value || '') &&
         (document.getElementById('year')?.value || '') === (document.getElementById('statsYear')?.value || '') && !day;
       tile.classList.toggle('stat-selected', active);
       tile.setAttribute('aria-pressed', String(active));
@@ -269,6 +277,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
       document.getElementById('q').value = '';
       document.getElementById('year').value = document.getElementById('statsYear').value;
       document.getElementById('degree').value = degree;
+      document.getElementById('specialty').value = '';
       day = '';
       tab = targetTab;
       setTabs();
@@ -291,7 +300,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
   document.head.append(homeStyle);
   nextDefense = function () {
     const box = document.getElementById('nextDefense');
-    const filtered = day || ['q','degree','year'].some(id => document.getElementById(id)?.value);
+    const filtered = day || ['q','degree','year','specialty'].some(id => document.getElementById(id)?.value);
     box.hidden = tab !== 'home' || !!filtered;
     if (box.hidden) { box.innerHTML = ''; return; }
     const upcoming = items.filter(x => isUpcoming(x)).slice().sort((a,b) =>
@@ -319,7 +328,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     if (!button) return;
     const entry = button.hasAttribute('data-home-event') ? items[Number(button.dataset.homeEvent)] : null;
     if (button.hasAttribute('data-home-event') && !entry) return;
-    for (const id of ['q','degree','year']) document.getElementById(id).value = '';
+    for (const id of ['q','degree','year','specialty']) document.getElementById(id).value = '';
     tab = 'future'; day = entry ? entry.date : '';
     setTabs(); render();
     const matching = entry ? items.filter(x => x.date === entry.date).slice().sort((a,b) =>
@@ -357,7 +366,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
       !isUpcoming(x) && (!day || x.date === day) &&
       (!year || x.date.startsWith(year)) &&
       (!degree || (degree === 'unknown' ? !x.degree : x.degree === degree)) &&
-      (!query || [x.title,x.person,x.person_original,x.person_display,x.topic,x.place,x.degree,x.degree_full,x.council,x.specialty].join(' ').toLocaleLowerCase('uk-UA').includes(query))
+      matchesSpecialty(x) && (!query || matchesSearch(x,query))
     ).sort((a,b) => (b.date+' '+(b.time || '')).localeCompare(a.date+' '+(a.time || '')));
     if (entries.length !== cards.length) return;
     const groups = new Map();
@@ -370,7 +379,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     });
     const fragment = document.createDocumentFragment();
     let newest = true;
-    const searching = !!(query || degree || year || day);
+    const searching = !!(query || degree || year || day || document.getElementById('specialty').value);
     for (const [yearKey,months] of groups) {
       const yearGroup = document.createElement('details');
       yearGroup.className = 'archive-year';
@@ -474,14 +483,14 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     if (!pendingDefense) return;
     const x = items.find(entry => defenseKey(entry) === pendingDefense);
     if (!x) {
-      shareMessage('Захист за посиланням поки не знайдено. Спробуйте натиснути «Оновити».');
+      shareMessage('Захист за посиланням поки не знайдено. Спробуйте натиснути «Оновити дані».');
       return;
     }
     pendingDefense = null;
     sharedEntry = x;
     feedback.hidden = true;
     tab = 'all'; day = x.date;
-    for (const id of ['q','degree','year']) document.getElementById(id).value = '';
+    for (const id of ['q','degree','year','specialty']) document.getElementById(id).value = '';
     setTabs();
   }
   function focusSharedDefense() {
@@ -514,7 +523,13 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     document.body.classList.toggle('calendar-mode', tab === 'calendar');
     document.body.classList.toggle('home-mode', tab === 'home');
     document.body.classList.toggle('search-mode', tab === 'all');
-    if (tab === 'calendar') drawCalendar();
+    if (tab === 'calendar') {
+      if(!calendarEntered || (!calendarHasData && items.length)){
+        const upcoming=filteredItems().filter(x=>isUpcoming(x)).sort((a,b)=>(a.date+' '+(a.time||'23:59')).localeCompare(b.date+' '+(b.time||'23:59')));
+        monthView=atMonth(upcoming[0]?.date||today()); selected='';
+      }
+      calendarEntered=true; calendarHasData=items.length>0; drawCalendar();
+    } else {calendarEntered=false;calendarHasData=false;}
     focusSharedDefense();
   };
   // Route filters through the current renderer and coalesce fast typing.
@@ -524,7 +539,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => render(), 120);
   };
-  for (const id of ['degree', 'year']) document.getElementById(id).onchange = () => render();
+  for (const id of ['degree', 'year', 'specialty']) document.getElementById(id).onchange = () => render();
 
   const nav = document.createElement('nav');
   nav.className = 'mobile-nav';
@@ -532,7 +547,7 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
   const navIcon = content => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + content + '</svg>';
   const destinations = [
     ['home', navIcon('<path d="m3 10 9-7 9 7v10H15v-7H9v7H3Z"></path>'), 'Головна'],
-    ['future', navIcon('<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path>'), 'Зараз'],
+    ['future', navIcon('<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path>'), 'Найближчі'],
     ['calendar', navIcon('<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M7 3v4m10-4v4M3 10h18M7 14h2m6 0h2M7 17h2m6 0h2"></path>'), 'Календар'],
     ['past', navIcon('<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l4 2"></path>'), 'Архів'],
     ['search', navIcon('<circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path>'), 'Пошук']
@@ -561,14 +576,14 @@ body.calendar-mode .layout,body.calendar-mode #nextDefense{display:none!importan
         panel?.scrollIntoView({behavior:'smooth', block:'center'});
         return;
       }
-      for (const id of ['q','degree','year']) document.getElementById(id).value = '';
+      for (const id of ['q','degree','year','specialty']) document.getElementById(id).value = '';
       tab = name; day = ''; setTabs(); render(); syncNavigation();
       window.scrollTo({top:0, behavior:'smooth'});
     };
     nav.append(button);
     buttons.push(button);
   }
-  document.body.append(nav);
+  document.querySelector('header').after(nav);
 
   // Data may already have loaded when this script is attached.
   render();
