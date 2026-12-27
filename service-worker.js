@@ -1,5 +1,5 @@
 /* Store only complete, validated data; preserve cached feed while offline. */
-const VERSION='nubip-defenses-pwa-v33-aligned-cards';
+const VERSION='nubip-defenses-pwa-v34-public-label';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./nubip-logo-blue.png?v=2','./theme.js?v=10','./brand.js','./cleanup.css?v=5','./defense-withdrawals.js?v=2','./Zakon-Regular.otf','./Zakon-Bold.otf'];
 async function validData(response){
  try{
