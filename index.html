@@ -438,17 +438,18 @@ function render() {
   $('heading').textContent=({home:'Головна',future:'Майбутні захисти',past:'Архів захистів',all:'Усі захисти',calendar:'Календар захистів'})[tab]+(day?' · '+nice(day):'');
   if(tab==='all' && (q||degree||$('specialty').value)) $('heading').textContent='Результати пошуку';
   $('count').textContent=filtered.length+' '+recordWord(filtered.length);
+  $('cards').classList.toggle('align-fields',tab==='future');
   $('cards').innerHTML=filtered.length?filtered.map(x=>`<article class="card">
     <div class="row"><span class="date">${nice(x.date)} · ${esc(x.time||'час не вказано')}</span>
       <span class="pill ${x.degree==='Доктор наук'?'blue':x.degree==='Кандидат наук'?'orange':x.degree?'':'gray'}">${esc(x.degree_full||(x.degree==='PhD'?'Доктор філософії (PhD)':x.degree||'Ступінь уточнюється'))}</span>
     </div>
     ${countdownMarkup(x)}
     <h3>Захист дисертації ${esc(x.person_original||x.person||x.title)}</h3>
-    <p><strong>Тема:</strong> ${esc(x.topic||x.title)}</p>
-    ${x.specialty?`<p><strong>Спеціальність:</strong> ${esc(x.specialty)}</p>`:''}
-    ${x.council?`<p><strong>Рада:</strong> ${councilMarkup(x)}</p>`:''}
-    ${x.place?`<p><strong>Місце:</strong> ${esc(x.place)}</p>`:''}
-    <p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Офіційна сторінка та документи ↗</a></p>
+    <p class="card-topic"><strong>Тема:</strong> ${esc(x.topic||x.title)}</p>
+    ${x.specialty?`<p class="card-specialty"><strong>Спеціальність:</strong> ${esc(x.specialty)}</p>`:''}
+    ${x.council?`<p class="card-council"><strong>Рада:</strong> ${councilMarkup(x)}</p>`:''}
+    ${x.place?`<p class="card-place"><strong>Місце:</strong> ${esc(x.place)}</p>`:''}
+    <p class="card-documents"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Офіційна сторінка та документи ↗</a></p>
     ${calendarControls(x)}
   </article>`).join(''):'<div class="empty">За вибраними умовами записів немає. Спробуйте змінити фільтри.</div>';
   nextDefense();calendar();
@@ -567,7 +568,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 </script>
 <script src="./brand.js"></script>
 <script src="./theme.js?v=10"></script>
-<link rel="stylesheet" href="./cleanup.css?v=4">
+<link rel="stylesheet" href="./cleanup.css?v=5">
 
 </body>
 </html>
