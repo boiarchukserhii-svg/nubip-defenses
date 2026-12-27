@@ -2,7 +2,7 @@ name: Оновлення захистів
 
 on:
   schedule:
-    - cron: '0 7 * * 6'
+    - cron: '0 7,13 * * *'
   workflow_dispatch:
 permissions:
   contents: write
