@@ -127,3 +127,25 @@ main{margin-top:0!important}
   #calendar-screen .cal-pickers select{font-size:14px;padding:8px}
   .defense-actions .google-calendar-button,.defense-actions [data-share-index]{font-size:13px!important;padding:8px 6px}
 }
+
+/* Align corresponding fields across each two-card row in Upcoming. */
+@supports (grid-template-rows:subgrid){
+ @media(min-width:900px){
+  #cards.cards.align-fields{grid-auto-flow:row;align-items:stretch}
+  #cards.cards.align-fields>.card{
+   display:grid;grid-row:span 9;grid-template-rows:subgrid;
+   grid-template-columns:minmax(0,1fr);row-gap:8px;align-items:start
+  }
+  #cards.cards.align-fields>.card>*{grid-column:1;min-width:0;margin:0}
+  #cards.cards.align-fields>.card>.row{grid-row:1}
+  #cards.cards.align-fields>.card>.countdown{grid-row:2;justify-self:start}
+  #cards.cards.align-fields>.card>h3{grid-row:3}
+  #cards.cards.align-fields>.card>.card-topic{grid-row:4}
+  #cards.cards.align-fields>.card>.card-specialty{grid-row:5}
+  #cards.cards.align-fields>.card>.card-council{grid-row:6}
+  #cards.cards.align-fields>.card>.card-place{grid-row:7}
+  #cards.cards.align-fields>.card>.card-documents{grid-row:8}
+  #cards.cards.align-fields>.card>.defense-actions,
+  #cards.cards.align-fields>.card>.event-actions{grid-row:9;margin-top:0;padding-top:4px;align-self:end}
+ }
+}
