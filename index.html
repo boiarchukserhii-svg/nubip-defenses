@@ -89,10 +89,12 @@ footer{text-align:center;font-size:12px;color:#5c7390;padding:18px}
   
 </header>
 <aside id="pwaPanel" style="max-width:1140px;margin:12px auto 0;padding:0 18px">
-  <button id="installApp" class="install-app" type="button">📲 Встановити застосунок</button>
-  <p class="install-help" id="installHelp">Android: відкрийте меню Chrome → «Встановити застосунок» або «Додати на головний екран». iPhone: Safari → «Поділитися» → «На початковий екран». Windows: скористайтеся меню Chrome або Edge.</p>
+  <button id="installApp" aria-controls="installHelp" aria-expanded="false" class="install-app" type="button">📲 Встановити застосунок</button>
+  <p class="install-help" id="installHelp" hidden>Android: відкрийте меню Chrome → «Встановити застосунок» або «Додати на головний екран». iPhone: Safari → «Поділитися» → «На початковий екран». Windows: скористайтеся меню Chrome або Edge.</p>
 </aside>
 <main>
+  <div class="data-toolbar"><span id="dataState" role="status" aria-live="polite">Завантаження даних…</span><button type="button" id="refreshData">↻ Оновити дані</button></div>
+  <div id="notice" class="notice" role="status" hidden></div>
   <section class="panel dashboard" aria-label="Огляд захистів">
     <div class="row">
       <label for="statsYear">Календарний рік <select id="statsYear"></select></label>
@@ -107,7 +109,7 @@ footer{text-align:center;font-size:12px;color:#5c7390;padding:18px}
 
     </div>
 
-    <div id="notice" class="notice" hidden></div>
+    
     <div id="nextDefense" class="next-defense" hidden aria-live="polite"></div>
   </section>
   <section class="panel search-panel" aria-labelledby="search-title">
@@ -128,6 +130,7 @@ footer{text-align:center;font-size:12px;color:#5c7390;padding:18px}
         <option value="unknown">Ступінь не визначено</option>
       </select></label>
       <label class="year-filter"><span>Рік захисту</span><select id="year" aria-label="Рік"><option value="">Усі роки</option></select></label>
+      <label class="specialty-filter"><span>Спеціальність</span><select id="specialty" aria-label="Спеціальність"><option value="">Усі спеціальності</option></select></label>
       <button id="clear" type="button">Скинути</button>
     </div>
   </section>
@@ -152,7 +155,7 @@ footer{text-align:center;font-size:12px;color:#5c7390;padding:18px}
   </div>
   <footer><div class="footer-line"><span class="app-owner">© <strong>Сергій БОЯРЧУК</strong>, 2026</span><a class="official-page-button" href="https://nubip.edu.ua/defend" target="_blank" rel="noopener noreferrer">Офіційний сайт <span aria-hidden="true">↗</span></a></div><p id="status" class="updated-date" role="status">Завантаження даних…</p></footer>
 </main>
-<script src="https://boiarchukserhii-svg.github.io/nubip-defenses/defense-withdrawals.js?v=1"></script>
+<script src="./defense-withdrawals.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id);
 let items = [], tab = 'home', day = '', view = new Date();
@@ -369,13 +372,31 @@ function surnameMatches(a, b) {
 function matchesSearch(entry, query) {
   const tokens = searchTokens(query);
   const words = searchTokens([entry.title,entry.person,entry.person_original,entry.person_display,
-    entry.topic,entry.place,entry.degree,entry.degree_full,entry.council,entry.specialty].join(' '));
+    entry.topic,entry.place,entry.degree,entry.degree_full,entry.council,councilCode(entry)?'РСВР '+councilCode(entry):'',entry.specialty].join(' '));
   const names = [entry.person,entry.person_original,entry.person_display]
     .filter(Boolean).map(name => searchTokens(name)[0]).filter(Boolean);
   return tokens.every(token => words.some(word => word.includes(token)) ||
     names.some(name => surnameMatches(token, name)));
 }
 
+function councilCode(x) {
+  if (x.degree !== 'PhD') return '';
+  return String(x.council || '').trim().match(/^(?:РСВР\s+)?([1-9]\d{0,5})$/iu)?.[1] || '';
+}
+function councilMarkup(x) {
+  const code=councilCode(x);
+  if(!code) return esc(x.council);
+  const url='https://boiarchukserhii-svg.github.io/nubip-council-members/?'+new URLSearchParams({year:x.date.slice(0,4),view:'councils',search:code});
+  return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Знайти склад ради РСВР '+code+'">РСВР '+code+' ↗</a>';
+}
+function specialtyKey(x) {
+  const s=String(x.specialty||'').trim();
+  return s ? (s.match(/^([A-ZА-ЯІЇЄ]?\d{1,3}(?:\.\d{1,2})*)\s/u)?.[1] || s) : '';
+}
+function matchesSpecialty(x) {
+  return !$('specialty').value || specialtyKey(x)===$('specialty').value;
+}
+function recordWord(n){const a=n%10,b=n%100;return b>=11&&b<=14?'записів':a===1?'запис':a>=2&&a<=4?'записи':'записів';}
 function render() {
   const now=today(), nowMs=Date.now();
   const futureItems=new Set(items.filter(x=>isUpcoming(x,now,nowMs)));
@@ -399,17 +420,24 @@ function render() {
   $('phd').textContent=annualItems.filter(item=>item.degree==='PhD').length;
   $('doctor').textContent=annualItems.filter(item=>item.degree==='Доктор наук').length;
   $('candidate').textContent=annualItems.filter(item=>item.degree==='Кандидат наук').length;
+  const specialty=$('specialty'), currentSpecialty=specialty.value, specialties=new Map();
+  for(const item of [...items].sort((a,b)=>b.date.localeCompare(a.date))){
+    const key=specialtyKey(item);
+    if(key&&!specialties.has(key)) specialties.set(key,item.specialty);
+  }
+  specialty.innerHTML='<option value="">Усі спеціальності</option>'+[...specialties.entries()].sort((a,b)=>a[1].localeCompare(b[1],'uk')).map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');
+  specialty.value=specialties.has(currentSpecialty)?currentSpecialty:'';
   const q=$('q').value.toLocaleLowerCase('uk-UA').trim(), degree=$('degree').value;
   const filtered=items.filter(x=>
     (tab==='all'||tab==='calendar'||(tab==='future'?futureItems.has(x):tab==='past'?!futureItems.has(x):false)) &&
     (!day||x.date===day) && (!current||x.date.startsWith(current)) &&
     (!degree||(degree==='unknown'?!x.degree:x.degree===degree)) &&
-    matchesSearch(x, q)
+    matchesSpecialty(x) && matchesSearch(x, q)
   );
   filtered.sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||''))*(tab==='past'?-1:1));
   $('heading').textContent=({home:'Головна',future:'Майбутні захисти',past:'Архів захистів',all:'Усі захисти',calendar:'Календар захистів'})[tab]+(day?' · '+nice(day):'');
-  if(tab==='all') $('heading').textContent='Результати пошуку';
-  $('count').textContent=filtered.length+' записів';
+  if(tab==='all' && (q||degree||$('specialty').value)) $('heading').textContent='Результати пошуку';
+  $('count').textContent=filtered.length+' '+recordWord(filtered.length);
   $('cards').innerHTML=filtered.length?filtered.map(x=>`<article class="card">
     <div class="row"><span class="date">${nice(x.date)} · ${esc(x.time||'час не вказано')}</span>
       <span class="pill ${x.degree==='Доктор наук'?'blue':x.degree==='Кандидат наук'?'orange':x.degree?'':'gray'}">${esc(x.degree_full||(x.degree==='PhD'?'Доктор філософії (PhD)':x.degree||'Ступінь уточнюється'))}</span>
@@ -418,7 +446,7 @@ function render() {
     <h3>Захист дисертації ${esc(x.person_original||x.person||x.title)}</h3>
     <p><strong>Тема:</strong> ${esc(x.topic||x.title)}</p>
     ${x.specialty?`<p><strong>Спеціальність:</strong> ${esc(x.specialty)}</p>`:''}
-    ${x.council?`<p><strong>Рада:</strong> ${esc(x.council)}</p>`:''}
+    ${x.council?`<p><strong>Рада:</strong> ${councilMarkup(x)}</p>`:''}
     ${x.place?`<p><strong>Місце:</strong> ${esc(x.place)}</p>`:''}
     <p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Офіційна сторінка та документи ↗</a></p>
     ${calendarControls(x)}
@@ -437,28 +465,80 @@ function calendar() {
   $('grid').innerHTML=html;
   document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=b.dataset.day;tab='calendar';setTabs();render();});
 }
-async function load() {
-  try {
-    const r=await fetch('./data.json',{cache:'no-cache'});
-    if(!r.ok)throw Error('Не вдалося отримати data.json');
-    const [data,withdrawn]=await Promise.all([r.json(),window.defenseWithdrawals.load()]);
-    items=(data.items||[]).filter(item=>!window.defenseWithdrawals.contains(withdrawn,item));
-    $('status').textContent = data.updated_at
-      ? 'Оновлено: ' + new Date(data.updated_at).toLocaleString('uk-UA', {
-          timeZone: 'Europe/Kyiv'
-        }) + ' (за київським часом)'
-      : 'Дані ще не оновлено';
-    const msg='';
-    $('notice').hidden=!msg;$('notice').textContent=msg;render();
-  } catch(e) {
-    $('status').textContent='Не вдалося завантажити дані';
-    $('notice').hidden=false;$('notice').textContent=e.message;render();
-  }
+const SNAPSHOT_KEY='nubip-defenses:verified:v2';
+let lastFeed=null, knownWithdrawals=new Set(), loading=false;
+function validFeed(data){
+  return data?.complete===true && Number(data.detail_failures)===0 &&
+    Number.isFinite(Date.parse(data.updated_at)) && Array.isArray(data.items) &&
+    data.items.length>0 && data.items.every(x=>typeof x.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && !!officialUrl(x)) &&
+    new Set(data.items.map(x=>x.url)).size===data.items.length;
 }
+function readSnapshot(){
+  try {
+    const s=JSON.parse(localStorage.getItem(SNAPSHOT_KEY)||'null');
+    if(validFeed(s?.feed)&&Array.isArray(s?.withdrawals))return s;
+  } catch {}
+  return null;
+}
+function saveSnapshot(feed,withdrawals){
+  try {localStorage.setItem(SNAPSHOT_KEY,JSON.stringify({feed,withdrawals:[...withdrawals]}));} catch {}
+}
+function applyFeed(feed,codes){
+  const official=new Set((Array.isArray(feed.withdrawn)?feed.withdrawn:[]).filter(x=>x.status==='withdrawn').map(x=>x.url));
+  items=feed.items.filter(x=>!official.has(x.url)&&!codes.has(String(x.council||'').trim().match(x.degree==='PhD'?/^(?:РСВР\s+)?([1-9]\d{0,5})$/iu:/^РСВР\s+([1-9]\d{0,5})$/iu)?.[1]));
+  lastFeed=feed; knownWithdrawals=new Set(codes);
+}
+function showDataState(message=''){
+  const stamp=lastFeed?'Оновлено: '+new Date(lastFeed.updated_at).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv'})+' (Київ)':'Дані недоступні';
+  $('status').textContent=stamp;
+  $('dataState').textContent=stamp;
+  $('notice').hidden=!message; $('notice').textContent=message;
+  render();
+}
+async function load(){
+  if(loading)return;loading=true;
+  $('refreshData').disabled=true;$('refreshData').textContent='Оновлюємо…';
+  const cached=readSnapshot();
+  if(!lastFeed&&cached){applyFeed(cached.feed,new Set(cached.withdrawals));showDataState('Перевіряємо актуальність збережених даних…');}
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  try {
+    const [published,live]=await Promise.allSettled([
+      fetch('./data.json',{cache:'no-cache',signal:controller.signal}).then(async r=>{
+        if(!r.ok)throw Error('Не вдалося отримати дані');
+        const feed=await r.json();
+        if(!validFeed(feed))throw Error('Отримано неповні дані');
+        return {feed,cached:r.headers.get('X-NUBIP-Cached')==='1'};
+      }),
+      window.defenseWithdrawals ? window.defenseWithdrawals.load(controller.signal) : Promise.reject(Error('Статуси недоступні'))
+    ]);
+    const liveCodes=live.status==='fulfilled'?live.value:null;
+    const network=published.status==='fulfilled'?published.value:null;
+    const feed=network?.feed;
+    const newer=feed&&(!lastFeed||Date.parse(feed.updated_at)>=Date.parse(lastFeed.updated_at));
+    if(newer&&liveCodes){
+      applyFeed(feed,liveCodes);saveSnapshot(feed,liveCodes);
+      showDataState(network.cached?'Показано останню повну збережену базу: сервер тимчасово недоступний.':'');
+    }else if(lastFeed){
+      if(liveCodes){applyFeed(lastFeed,liveCodes);saveSnapshot(lastFeed,liveCodes);}
+      // If a newer full publication explicitly withdraws an announcement, never show it.
+      if(newer&&feed){
+        const withdrawn=new Set((Array.isArray(feed.withdrawn)?feed.withdrawn:[]).filter(x=>x.status==='withdrawn').map(x=>x.url));
+        items=items.filter(x=>!withdrawn.has(x.url));
+        const merged={...lastFeed,withdrawn:[...(lastFeed.withdrawn||[]),...(feed.withdrawn||[])]};lastFeed=merged;saveSnapshot(merged,knownWithdrawals);
+      }
+      showDataState('Показано останню перевірену повну базу. Не вдалося підтвердити всі актуальні дані.');
+    }else if(feed){
+      applyFeed(feed,liveCodes||new Set());
+      showDataState('Показано останню повну оприлюднену базу. Поточні статуси рад не вдалося перевірити.');
+    }else showDataState('Не вдалося завантажити повну базу. Спробуйте «Оновити дані».');
+  }catch(e){showDataState('Оновлення недоступне. '+(lastFeed?'Збережені дані залишено.':'Спробуйте ще раз.'));}
+  finally{clearTimeout(timer);loading=false;$('refreshData').disabled=false;$('refreshData').textContent='↻ Оновити дані';}
+}
+$('refreshData').onclick=load;
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;day='';setTabs();render();});
 $('statsYear').onchange=render;
-$('q').oninput=render;$('year').onchange=render;$('degree').onchange=render;
-$('clear').onclick=()=>{$('q').value='';$('year').value='';$('degree').value='';day='';render();};
+$('q').oninput=render;$('year').onchange=render;$('degree').onchange=render;$('specialty').onchange=render;
+$('clear').onclick=()=>{$('q').value='';$('year').value='';$('degree').value='';$('specialty').value='';day='';render();};
 $('prev').onclick=()=>{view.setMonth(view.getMonth()-1);calendar();};
 $('next').onclick=()=>{view.setMonth(view.getMonth()+1);calendar();};
 $('resetDay').onclick=()=>{day='';render();};
@@ -478,16 +558,16 @@ installButton.addEventListener('click',async()=>{
     const prompt=deferredInstallPrompt;deferredInstallPrompt=null;
     await prompt.prompt();await prompt.userChoice;installButton.hidden=true;
   }else{
-    installHelp.textContent='Встановлення доступне через меню Chrome на Android або через Safari → «Поділитися» → «На початковий екран» на iPhone. Якщо кнопку не видно, відкрийте застосунок через HTTPS.';
+    installHelp.hidden=!installHelp.hidden;installButton.setAttribute('aria-expanded',String(!installHelp.hidden));
   }
 });
-window.addEventListener('appinstalled',()=>{installButton.hidden=true;installHelp.textContent='Застосунок встановлено. Він доступний як окрема програма.';});
+window.addEventListener('appinstalled',()=>{installButton.hidden=true;installHelp.hidden=true;});
 if(window.matchMedia('(display-mode: standalone)').matches){installButton.hidden=true;installHelp.hidden=true;}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('Service Worker:',err)));}
 </script>
 <script src="./brand.js"></script>
-<script src="./theme.js?v=9"></script>
-<link rel="stylesheet" href="./cleanup.css?v=3">
+<script src="./theme.js?v=10"></script>
+<link rel="stylesheet" href="./cleanup.css?v=4">
 
 </body>
 </html>
